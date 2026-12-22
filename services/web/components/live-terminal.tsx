@@ -33,6 +33,7 @@ const HELP: Line[] = [
 
 /** Systeme, für die es bewusst keinen HTTP-Endpoint gibt — mit echtem Grund, nicht kaschiert. */
 const NO_ENDPOINT_REASON: Record<string, string> = {
+  jarvis: "internes System, von außen nicht erreichbar",
   "wcp-arma": "archiviert, Server bewusst abgeschaltet",
   "n8n-automation": "archiviert, kein Server mehr zugeordnet",
 };
@@ -127,7 +128,7 @@ function runCommand(
         { kind: "accent", text: "  ZNTX — technisches Profil" },
         { kind: "out", text: `  ${HERO.roleTagline}` },
         { kind: "out", text: `  Schwerpunkte: ${CROSS_CUTTING_SKILLS.map((s) => s.category).join(", ")}` },
-        { kind: "dim", text: "  Details unter 'Technisches Profil' weiter unten auf der Seite." },
+        { kind: "dim", text: "  Mehr unter 'Technisches Profil' weiter unten." },
       ];
 
     default:
@@ -236,12 +237,12 @@ export function LiveTerminal({
   }
 
   return (
-    <section aria-labelledby="terminal-heading" className="mt-6 sm:mt-10">
+    <section aria-labelledby="terminal-heading" className="min-w-0">
       <h2 id="terminal-heading" className="sr-only">
         Interaktives Live-Terminal
       </h2>
       <div
-        className="overflow-hidden rounded-md border border-border bg-surface shadow-[0_0_60px_-12px_color-mix(in_srgb,var(--accent)_35%,transparent)]"
+        className="overflow-hidden rounded-xl border border-border bg-surface"
         onClick={() => inputRef.current?.focus()}
       >
         {/* Fensterleiste — gleiche Sprache wie das kontakt.sh-Fenster im Kontaktbereich. */}
@@ -249,14 +250,14 @@ export function LiveTerminal({
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-status-paper/60" />
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent/60" />
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-status-online/60" />
-          <span className="ml-2 font-mono text-[11px] text-foreground-muted">
-            zntx-control — live
+          <span className="ml-2 font-mono text-xs text-foreground-muted">
+            zntx-control
           </span>
         </div>
 
         <div
           ref={scrollRef}
-          className="h-56 overflow-y-auto px-4 py-4 font-mono text-[12px] leading-relaxed sm:h-72 sm:text-[13px]"
+          className="h-56 overflow-y-auto px-4 py-4 font-mono text-[13px] leading-relaxed"
         >
           {/* aria-live: getippte Antworten werden vorgelesen, ohne dass der Fokus springt. */}
           <div aria-live="polite" aria-atomic="false">
@@ -289,10 +290,6 @@ export function LiveTerminal({
           )}
         </div>
       </div>
-      <p className="mt-2 font-mono text-[11px] text-foreground-muted">
-        Echte Abfrage der eigenen Server — keine vorgeschriebenen Antworten. Alle Angaben stehen
-        auch ohne Terminal in den Racks darunter.
-      </p>
     </section>
   );
 }

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PROJECTS } from "@/lib/content";
-import { formatLiveStatus, formatRelativeTime } from "@/lib/labels";
+import { formatRelativeTime } from "@/lib/labels";
 import { getProjectStatuses } from "@/lib/status";
 import { getUptimeHistorySummary, getKumaSummary } from "@/lib/uptime-history";
 import { HealthBarRow } from "@/components/health-bar";
+import { LiveBadge } from "@/components/live-badge";
 
 // Ausführliche Live-/Uptime-Übersicht (2026-09-19, Luis-Anfrage) — zeigt dieselben Daten, die
 // schon auf der Startseite (Rack-Slots) und den Projekt-Detailseiten kompakt sichtbar sind, nur
@@ -35,25 +36,24 @@ export default async function StatusPage() {
   );
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16 lg:px-0 lg:py-24">
+    <main className="mx-auto w-full max-w-4xl px-5 pt-28 pb-24 sm:px-8 sm:pt-36">
       <Link
         href="/"
-        className="inline-block font-mono text-xs uppercase tracking-widest text-accent hover:underline"
+        className="text-foreground-muted hover:text-foreground"
       >
-        ← Zurück zur Übersicht
+        ← Startseite
       </Link>
 
-      <header className="mt-8 mb-10">
-        <h1 className="font-display text-3xl font-bold uppercase tracking-tight text-foreground sm:text-4xl">
+      <header className="mt-6 mb-10">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
           Live-Status
         </h1>
-        <p className="mt-3 max-w-xl text-sm text-foreground-muted">
-          Fachlicher Status (projekteigener <code>/status</code>-Endpoint) und Kuma-
-          Erreichbarkeit für jedes überwachte Projekt — dieselben Daten wie auf der Startseite,
-          hier nur vollständig statt kompakt.
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-foreground-muted">
+          Zwei getrennte Messungen je System. Die Selbstauskunft sagt, ob ein Dienst nach eigener
+          Prüfung richtig arbeitet. Die Erreichbarkeit misst ein zweites System von außen.
         </p>
         {fetchedAt && (
-          <p className="mt-2 font-mono text-[11px] text-accent/80">
+          <p className="mt-2 text-sm text-foreground-muted">
             Live-Daten abgerufen um{" "}
             {new Date(fetchedAt).toLocaleTimeString("de-DE", {
               hour: "2-digit",
@@ -70,44 +70,23 @@ export default async function StatusPage() {
           const live = statuses[project.id] ?? null;
           const uptime = uptimeHistory[project.id] ?? null;
           const kuma = kumaSummary[project.id] ?? null;
-          const formatted = formatLiveStatus(live);
 
           return (
-            <div key={project.id} className="rounded-md border border-border bg-surface p-5">
+            <div key={project.id} className="rounded-xl border border-border bg-surface p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Link
                   href={`/projekte/${project.id}`}
-                  className="font-sans text-sm font-semibold text-foreground hover:text-accent"
+                  className="text-lg font-semibold text-foreground hover:text-accent-core"
                 >
                   {project.name}
                 </Link>
-                {formatted ? (
-                  <span className="badge font-mono text-[11px] text-foreground-muted">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor:
-                          live?.status === "operational"
-                            ? "var(--status-online)"
-                            : live?.status === "degraded"
-                              ? "var(--status-paper)"
-                              : "#f87171",
-                      }}
-                    />
-                    <span className="uppercase tracking-widest">{formatted.label}</span>
-                  </span>
-                ) : (
-                  <span className="font-mono text-[11px] text-foreground-muted">
-                    Live-Status nicht abrufbar
-                  </span>
-                )}
+                <LiveBadge live={live} fallback="Gerade nicht abrufbar" />
               </div>
 
               <div className="mt-3 flex flex-col gap-1.5">
                 {uptime && (
                   <HealthBarRow
-                    label="Status"
+                    label="Selbstauskunft"
                     segments={uptime.segments}
                     percent={uptime.percent}
                     days={uptime.days}
@@ -129,8 +108,8 @@ export default async function StatusPage() {
                   />
                 )}
                 {kuma?.lastCheckedAt && (
-                  <p className="mt-0.5 font-mono text-[10px] text-foreground-muted/70">
-                    Kuma zuletzt geprüft {formatRelativeTime(kuma.lastCheckedAt)}
+                  <p className="mt-1 text-sm text-foreground-muted">
+                    Erreichbarkeit zuletzt geprüft {formatRelativeTime(kuma.lastCheckedAt)}
                   </p>
                 )}
               </div>

@@ -97,13 +97,13 @@ export function BootIntro({
           className="boot-line font-mono text-[12px] tracking-wide text-foreground-muted sm:text-[13px]"
           style={{ animationDelay: `${captionDelay}ms`, animationDuration: `${CAPTION_FADE_MS}ms` }}
         >
-          <span className="text-accent">{operational}</span> von {systems} Systemen live
+          <span className="text-accent">{operational}</span> von {systems} Systemen in Betrieb
         </p>
         <p
           className="boot-line text-[11px] text-foreground-muted/70"
           style={{ animationDelay: `${captionDelay + 80}ms`, animationDuration: `${CAPTION_FADE_MS}ms` }}
         >
-          beliebige Taste — überspringen
+          Beliebige Taste überspringt
         </p>
       </div>
     </div>

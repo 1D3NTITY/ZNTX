@@ -1,6 +1,6 @@
 # Redesign Dezember 2026
 
-Status: wartet auf Freigabe
+Status: Konzept A freigegeben und lokal umgesetzt (2026-12-22), Deploy offen. Neu genannt wird nur jarvis.
 
 ## Befund (Screenshots der Live-Seite, 2026-12-22)
 

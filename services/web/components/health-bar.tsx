@@ -9,7 +9,7 @@ import type { DaySegment } from "@/lib/uptime-history";
 const COLOR: Record<DaySegment["status"], string> = {
   up: "var(--status-online)",
   partial: "var(--status-paper)",
-  down: "#f87171",
+  down: "var(--status-down)",
 };
 
 const LABEL: Record<DaySegment["status"], string> = {
@@ -18,13 +18,6 @@ const LABEL: Record<DaySegment["status"], string> = {
   down: "down",
 };
 
-/**
- * Label + Health-Bar + sr-only-Prozentzahl + Hover-Tooltip in einer Zeile — das komplette
- * Muster, das vorher zweimal inline in rack-slot.tsx stand (2026-09-19, ChatGPT-Zweitmeinung:
- * dieselbe Historie fehlte auf der Projekt-Detailseite komplett, obwohl die Startseiten-Karte
- * sie zeigt — wirkte wie ein Widerspruch zwischen beiden Seiten). Jetzt an beiden Stellen
- * dieselbe Komponente statt zwei gepflegter Kopien.
- */
 export function HealthBarRow({
   label,
   segments,
@@ -33,7 +26,7 @@ export function HealthBarRow({
   tooltipSuffix,
   showPercent = false,
 }: {
-  label: string;
+  label?: string;
   segments: DaySegment[];
   percent: number | null;
   days: number;
@@ -46,19 +39,17 @@ export function HealthBarRow({
 }) {
   if (segments.length === 0) return null;
   const daysLabel = `${days} ${days === 1 ? "Tag" : "Tage"}`;
-  const percentLabel = percent !== null ? `${percent.toFixed(1)} %` : null;
+  const percentLabel = percent !== null ? `${percent.toLocaleString("de-DE", { maximumFractionDigits: 1 })} %` : null;
   const title = percentLabel
     ? [`${percentLabel} · ${daysLabel}`, tooltipSuffix].filter(Boolean).join(" · ")
     : undefined;
 
   return (
     <span className="flex items-center gap-2" title={title}>
-      <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-foreground-muted">
-        {label}
-      </span>
+      {label && <span className="shrink-0 text-xs text-foreground-muted">{label}</span>}
       <HealthBar segments={segments} />
       {showPercent ? (
-        <span className="shrink-0 font-mono text-[11px] text-foreground-muted">
+        <span className="shrink-0 text-xs tabular-nums text-foreground-muted">
           {percentLabel ?? "—"} · {daysLabel}
         </span>
       ) : (

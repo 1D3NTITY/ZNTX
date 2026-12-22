@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Source_Serif_4, Chakra_Petch } from "next/font/google";
+import { Geist, Geist_Mono, Chakra_Petch } from "next/font/google";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { Footer } from "@/components/footer";
-import { Logo } from "@/components/logo";
 import { Nav } from "@/components/nav";
 import { CircuitBackground } from "@/components/circuit-background";
 import { AmbientGlow } from "@/components/ambient-glow";
@@ -18,14 +17,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Dritter Typo-Layer für redaktionelle Zitate (BIO.throughline, Projekt-Outcome-Blockquotes) —
-// unverändert seit dem Signalraum-Wechsel, kein Teil der abgelösten CRT-Kostümierung.
-const sourceSerif = Source_Serif_4({
-  variable: "--font-source-serif",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-});
-
 // Signalraum-Display-Schrift (2026-09-08) — kondensiert, fett, für Headlines (Hero, Projekt-
 // Seitentitel). Ersetzt font-sans an genau diesen Stellen, siehe ops-dashboard.tsx und
 // app/projekte/[slug]/page.tsx.
@@ -35,9 +26,9 @@ const chakraPetch = Chakra_Petch({
   weight: ["600", "700"],
 });
 
-const TITLE = "zntx — Infrastructure, not just words.";
+const TITLE = "zntx — Webseiten und Server, gebaut und betrieben";
 const DESCRIPTION =
-  "Full-Stack-Entwicklung & Server-Infrastruktur: echte Produktiv-Infrastruktur über mehrere Server, Docker/Caddy/Postgres-Betrieb, laufende Projekte statt Prototypen.";
+  "Eigene Web-Apps, Bots und KI-Werkzeuge auf zwei Root-Servern, mit Live-Status aller Systeme.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -86,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="de"
-      className={`${geistSans.variable} ${geistMono.variable} ${sourceSerif.variable} ${chakraPetch.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${chakraPetch.variable} h-full antialiased dark`}
       // Das Boot-Intro-Inline-Skript (unten im Body) setzt/entfernt "booting"/"boot-out" auf
       // dieser className, bevor React hydratisiert — das ist Absicht (siehe Kommentar dort), aber
       // React vergleicht bei jedem Laden den serverseitigen className-String mit dem inzwischen
@@ -141,7 +132,6 @@ window.addEventListener('keydown',end);window.addEventListener('pointerdown',end
           }}
         />
         <CircuitBackground />
-        <Logo />
         <Nav />
         <SmoothScroll>
           {children}

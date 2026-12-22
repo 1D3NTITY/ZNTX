@@ -4,10 +4,8 @@
 // parallele Endpoint-Liste), schreibt einen rollierenden 30-Tage-Verlauf pro Projekt.
 //
 // "operational" zählt als voller Uptime-Check, "degraded"/"down"/null (nicht erreichbar) NICHT —
-// gleiche Konvention wie klassische Uptime-Monitore. Keine erfundenen Werte: fehlt ein Endpoint
-// komplett (z.B. Netzwerkfehler), zählt der Check trotzdem (checks += 1), nur eben nicht als
-// operational — das Ergebnis ist ein ehrlich niedrigerer Prozentsatz, keine Lücke, die verschweigt
-// dass überhaupt geprüft wurde.
+// gleiche Konvention wie klassische Uptime-Monitore. Antwortet ein
+// Endpoint nicht, obwohl Kuma den Dienst erreicht, zählt der Lauf nicht (lib/uptime-rules.ts).
 import { getMonitoredProjectIds, checkLiveValue } from "../services/web/lib/status";
 import {
   KUMA_PROJECT_MONITOR_IDS,
@@ -15,6 +13,7 @@ import {
   computeProjectReachability,
   type KumaReachability,
 } from "../services/web/lib/kuma";
+import { countsAsCheck } from "../services/web/lib/uptime-rules";
 import { readFile, writeFile } from "node:fs/promises";
 
 const DATA_PATH = new URL("../data/uptime/summary.json", import.meta.url);
@@ -54,10 +53,16 @@ async function main() {
   const summary = await loadSummary();
 
   const results = await Promise.allSettled(ids.map((id) => checkLiveValue(id)));
+  const heartbeats = await fetchKumaHeartbeats();
 
   ids.forEach((id, i) => {
     const r = results[i];
     const status = r.status === "fulfilled" ? r.value : null;
+    const reachability = heartbeats
+      ? computeProjectReachability(heartbeats, KUMA_PROJECT_MONITOR_IDS[id] ?? [])
+      : "unknown";
+    console.log(`${id}: status=${status ?? "keine Antwort"} erreichbar=${reachability}`);
+    if (!countsAsCheck(status, reachability)) return;
     const isOperational = status === "operational";
 
     if (!summary.projects[id]) summary.projects[id] = { days: [] };
@@ -79,7 +84,6 @@ async function main() {
   // komplett übersprungen (kein Day-Bucket-Eintrag): ein Netzwerkfehler des Actions-Runners
   // gegen status.zblt.eu ist nicht dasselbe wie "die überwachten Dienste sind down" — das darf
   // die Reachability-Historie nicht verfälschen.
-  const heartbeats = await fetchKumaHeartbeats();
   if (heartbeats) {
     const nowIso = new Date().toISOString();
     for (const [id, monitorIds] of Object.entries(KUMA_PROJECT_MONITOR_IDS)) {

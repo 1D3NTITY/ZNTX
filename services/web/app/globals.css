@@ -16,7 +16,8 @@
   --surface: #10121a;
   --border: #232838;
   --foreground: #eef0f7;
-  --foreground-muted: #7d8299;
+  --foreground-muted: #a3a8bd;
+  --field: #5d647d;
   --accent: #9b5cff;
   --accent-dim: #4a2f80;
   /* Zweiter Signalton (Cyan) für Verläufe/Ränder — vorher --accent-orange, umbenannt weil der
@@ -26,6 +27,7 @@
   --accent-secondary: #4fd3ff;
   --status-online: #4ade80;
   --status-paper: #facc15;
+  --status-down: #f87171;
   /* Hellster Farbton für Bloom-/Glow-Effekte. */
   --accent-core: #c9b6ff;
 
@@ -56,6 +58,7 @@
   --project-n8n: #b45309;
   --project-zntx: #e4e7eb;
   --project-buchhaltung: #6366f1;
+  --project-jarvis: #a3b18a;
 }
 
 @theme inline {
@@ -70,9 +73,10 @@
   --color-accent-core: var(--accent-core);
   --color-status-online: var(--status-online);
   --color-status-paper: var(--status-paper);
+  --color-status-down: var(--status-down);
+  --color-field: var(--field);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-serif: var(--font-source-serif);
   --font-display: var(--font-chakra-petch);
 }
 
@@ -83,31 +87,11 @@ body {
   position: relative;
 }
 
-@keyframes pulse-line {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.75; }
-}
-
-/* Kein Deko-Hintergrundmuster mehr (Redesign 2026-08-23 v2) — weder Matrix-Rain-Textwallpaper
-   noch das später eingeführte Grid-/Scanline-Muster. Beides las sich nach Feedback als
-   generischer "AI-Slop"-Website-Baustein (siehe Plan-Datei für Quellen). Bewusste Entscheidung:
-   reines --background Solid-Dunkel, kein Ersatz-Pattern. */
-
 /* Alumica-Stil-Adaption (2026-08-27) — nur die Optik übernommen (Gradient-Text, Glass-Flächen),
    keine der inhaltlich unpassenden Elemente (Video, erfundene Nav, Fake-Social-Proof, siehe
    Plan-Datei). Gradient-Text via background-clip, keine Bildmasken/JS nötig. */
 .text-gradient-accent {
   background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-/* Gedämpfte Variante für die erste Headline-Zeile (Kontext-Teil) — Weiß-Grau statt Orange-Rot,
-   damit die zweite Zeile (.text-gradient-accent) als eigentliche Aussage heraussticht statt
-   die ganze Headline einfarbig-orange wirkt. */
-.text-gradient-muted {
-  background: linear-gradient(135deg, var(--foreground), var(--foreground-muted));
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -124,130 +108,6 @@ body {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 70%, transparent);
   padding: 0.1875rem 0.625rem;
-}
-
-/* Dezente Glasfläche für Badge/Logo-Chrome — blur + leicht transparente Fläche + dünner
-   heller Rand statt kompletter Deckung, damit der Matrix-Rain-Hintergrund durchscheint. */
-.glass {
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  border: 1px solid color-mix(in srgb, white 12%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Glass-Pill für den Primary-CTA: Pill-Form + rotierender Gradient-Rand (Feedback 2026-08-27:
-   die erste, bewusst statische Version wirkte zu flach — genau der "besondere Touch" aus der
-   Alumica-Vorlage fehlte). Ring läuft über ein ::before mit conic-gradient + animiertem
-   @property --angle, sitzt hinter dem eigentlichen Button-Hintergrund (nur der ~1.5px-Rand
-   bleibt sichtbar). Läuft automatisch über die bestehende prefers-reduced-motion-Regel weiter
-   unten in dieser Datei ein (animation-duration: 0.01ms), kein Extra-Code nötig. */
-@property --glass-pill-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-.glass-pill {
-  position: relative;
-  z-index: 0;
-  background: var(--surface);
-  border-radius: 9999px;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-.glass-pill::before {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  z-index: -1;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--glass-pill-angle),
-    var(--accent-secondary),
-    var(--accent),
-    var(--accent-dim),
-    var(--accent),
-    var(--accent-secondary)
-  );
-  animation: glass-pill-rotate 4s linear infinite;
-}
-/* Deckt die Innenfläche wieder ab, sodass vom rotierenden Verlauf nur der ~1.5px-Rand übrig
-   bleibt. Nötig, weil ein Kind mit negativem z-index laut CSS-Malreihenfolge zwar unter dem
-   Text, aber ÜBER dem eigenen Hintergrund des Elements liegt — die conic-gradient-Fläche
-   überdeckte den dunklen Button-Grund also vollständig. Mit dem hellen Amber-Phosphor stand
-   dadurch heller Text auf hellem Verlauf (unlesbar, WCAG-Verstoß). ::after liegt in DOM-
-   Reihenfolge nach ::before und gewinnt bei gleichem z-index. */
-.glass-pill::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--surface);
-}
-@keyframes glass-pill-rotate {
-  to { --glass-pill-angle: 360deg; }
-}
-
-/* Lüftungsschlitz-Textur für die Rack-Slots (Konzept F, 2026-08-27) — rein dekorativ
-   (aria-hidden im Markup), reine CSS-Streifen statt Bildmaterial. */
-.rack-vents {
-  background-image: repeating-linear-gradient(
-    90deg,
-    var(--border) 0px,
-    var(--border) 2px,
-    transparent 2px,
-    transparent 5px
-  );
-}
-
-/* Hover-/Focus-Licht-Rand auf Rack-Slots (2026-09-08, ersetzt den VHS-Tear-Glitch der
-   Amber-CRT-Ära) — ein rotierender konischer Lichtstrahl entlang des Kartenrands, eingefärbt mit
-   der bereits pro Projekt gesetzten --card-accent-Variable (rack-slot.tsx), damit jedes Projekt
-   weiterhin in seiner eigenen Akzentfarbe "lebt" statt eine neue Farbquelle einzuführen. Technik:
-   ein Pseudo-Element in Kartengröße + 1.5px Padding, per `mask`/`mask-composite: exclude` auf
-   einen dünnen Rand geklippt, darauf ein rotierender conic-gradient (@property für eine
-   animierbare Winkel-Variable) — reines CSS, kein zusätzliches Markup nötig. Läuft nur bei
-   Hover/Focus (`animation-play-state`), pausiert sonst komplett — kein Dauerbetrieb-Kostenfaktor
-   wie bei einer permanent laufenden CSS-Animation (siehe Kommentar zur früheren fps-Regression
-   beim Hero-Glitch, dieselbe Lektion gilt hier: nur aktiv, wenn wirklich sichtbar gebraucht). */
-@property --rack-ring-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-.rack-slot-glow-ring {
-  position: relative;
-}
-.rack-slot-glow-ring::after {
-  content: "";
-  position: absolute;
-  inset: -1.5px;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--rack-ring-angle),
-    transparent 0 70%,
-    color-mix(in srgb, var(--card-accent, var(--accent)) 90%, transparent),
-    var(--accent-secondary),
-    transparent 100%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms ease;
-  animation: rack-ring-spin 2.4s linear infinite;
-  animation-play-state: paused;
-}
-.rack-slot-glow-ring:hover::after,
-.rack-slot-glow-ring:focus-visible::after {
-  opacity: 1;
-  animation-play-state: running;
-}
-@keyframes rack-ring-spin {
-  to { --rack-ring-angle: 360deg; }
 }
 
 /* Ambienter Signal-Tear-Glitch (2026-09-10, zurückgebracht auf expliziten Wunsch: "acht Systeme,
@@ -305,24 +165,6 @@ body {
   100% { opacity: 0; transform: translate3d(0, 0, 0); clip-path: inset(60% 0 0 0); }
 }
 
-/* Hero-Intro: Unterstrich hinter "zntx_" teilt sich kurz in zwei vertikale Linien (Symbol für
-   die 2 Server) bevor Headline/Subline einblenden. Siehe ops-dashboard.tsx für die Steuerung
-   (skip bei prefers-reduced-motion, siehe Media-Query unten). */
-@keyframes hero-split-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-0.6em); }
-}
-@keyframes hero-split-right {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(0.6em); }
-}
-.hero-cursor-split-left {
-  animation: hero-split-left 0.5s ease-out 0.3s forwards;
-}
-.hero-cursor-split-right {
-  animation: hero-split-right 0.5s ease-out 0.3s forwards;
-}
-
 /* Rotierender Diamant-Icon-Mark im Logo (Alumica-Adaption, 2026-08-27 v3) — eigenständiges,
    nicht-erfundenes Gestaltungselement (kein Fake-Content wie Video/Avatar-Bild), reine CSS-
    Animation. 45deg Start-/405deg-Endwinkel statt 0/360, damit die Form durchgehend als Diamant
@@ -358,23 +200,6 @@ body {
     0 0 6px color-mix(in srgb, var(--accent) 55%, transparent),
     0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
 }
-.glow-accent-strong {
-  text-shadow:
-    0 0 4px color-mix(in srgb, var(--accent-core) 80%, transparent),
-    0 0 16px color-mix(in srgb, var(--accent) 60%, transparent),
-    0 0 46px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-/* Bloom für Verlaufs-Text (.text-gradient-*): dort ist die Schriftfarbe transparent und der
-   Verlauf per background-clip eingestanzt — ein text-shadow würde die Glyphenform hinter dem
-   Verlauf zeichnen und matschig wirken. drop-shadow filtert stattdessen die tatsächlich
-   gerenderten Pixel inklusive Verlauf, dadurch leuchtet der Farbton mit, den man auch sieht. */
-.glow-bloom {
-  filter:
-    drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent))
-    drop-shadow(0 0 40px color-mix(in srgb, var(--accent) 25%, transparent));
-}
-
 /* Boot-Intro. Standardmäßig unsichtbar: ohne JavaScript (und für Suchmaschinen) existiert das
    Overlay damit faktisch nicht, der Inhalt ist sofort da. Sichtbar wird es nur, wenn das
    Inline-Skript in layout.tsx die Klasse `booting` ans <html> hängt — das passiert synchron
@@ -511,24 +336,41 @@ html.boot-out #boot-intro::after {
   100% { opacity: 0; }
 }
 
-/* Wanderndes Leuchten entlang der Flussleitungen zwischen den Racks. stroke-dashoffset
-   animiert den "Puls"; die Leitung selbst bleibt statisch sichtbar. */
-@keyframes flow-pulse {
-  to { stroke-dashoffset: -160; }
-}
-.flow-pulse {
-  stroke-dasharray: 5 155;
-  animation: flow-pulse 3.2s linear infinite;
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
 }
 
-/* Sanftes Pulsieren nur bei Slots mit echten Live-Daten — bewusst extrem dezent (3 %
-   Helligkeitshub), sonst wird es zum Blink-Effekt und damit billig/störend. */
-@keyframes live-flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.97; }
+/* Projektkarten: ganze Karte klickbar, ein Link pro Karte. */
+.project-card {
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
-.live-pulse {
-  animation: live-flicker 4s ease-in-out infinite;
+.project-card:hover,
+.project-card:focus-within {
+  border-color: var(--card-accent);
+  box-shadow: 0 18px 60px -30px var(--card-accent);
+}
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.card-link:focus-visible {
+  outline: none;
+}
+.card-link:focus-visible::after {
+  border-radius: inherit;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:where(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -551,9 +393,6 @@ html.boot-out #boot-intro::after {
      0.01ms-Kollaps-Regel oben lässt jede Animation ohnehin sofort in ihrem Endzustand landen
      (unsichtbar/neutral), diese Zeilen sind billige Absicherung gegen Browser-Eigenheiten,
      gleiches Muster wie die .ambient-glow-Ausnahme direkt darüber. */
-  .rack-slot-glow-ring::after {
-    opacity: 0 !important;
-  }
   .glitch-text.is-glitching::before,
   .glitch-text.is-glitching::after {
     opacity: 0 !important;

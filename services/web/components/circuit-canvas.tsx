@@ -44,6 +44,7 @@ const RAIN_CHARS = "01{}<>/\\+-=*#$%&";
 const RAIN_TRAIL = 6;
 const RAIN_ROW_HEIGHT = 18;
 const RAIN_CHAR_SIZE = 14;
+const CONTENT_HALF_WIDTH = 590;
 
 function hexToRgb(hex: string): [number, number, number] {
   const clean = hex.trim().replace("#", "");
@@ -102,6 +103,8 @@ export function CircuitCanvas() {
         const headY = ((elapsed * col.speed + col.phase) % span) - RAIN_TRAIL * RAIN_ROW_HEIGHT;
         const [cr, cg, cb] = col.secondary ? secondary : accent;
         const x = col.x * width;
+        // Nie hinter Text: nur außerhalb der Inhaltsspalte (max-w-6xl).
+        if (Math.abs(x - width / 2) < CONTENT_HALF_WIDTH) continue;
         for (let i = 0; i < RAIN_TRAIL; i++) {
           const y = headY - i * RAIN_ROW_HEIGHT;
           if (y < -RAIN_ROW_HEIGHT || y > height) continue;

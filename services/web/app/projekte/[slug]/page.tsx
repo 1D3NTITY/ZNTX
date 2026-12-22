@@ -1,26 +1,16 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PROJECTS } from "@/lib/content";
-import { formatProjectMeta } from "@/lib/labels";
+import { SERVER_LABEL, STATUS_LABEL, formatLiveStatus } from "@/lib/labels";
 import { getProjectStatuses } from "@/lib/status";
-import { getUptimeHistorySummary, getKumaSummary } from "@/lib/uptime-history";
-import { ProjectCaseStudyBody } from "@/components/project-case-study";
-import { IncidentCallout } from "@/components/incident-callout";
+import { getKumaSummary } from "@/lib/uptime-history";
+import { HealthBarRow } from "@/components/health-bar";
+import { LiveBadge } from "@/components/live-badge";
 
-// Eigene Seite pro Projekt (2026-08-24) — ersetzt das Inline-Aufklappen im Grid auf der
-// Startseite. Grund: Karten, die sich über die volle Grid-Breite öffnen, verschieben die
-// Nachbarn (Reflow) — laut Recherche (uxpatterns.dev: "verify that accordions do not cause
-// unnecessary reflows") ein bekanntes Verwirrungs-Problem, das Luis live genau so beobachtet
-// hat. Eigene Seite hält das Grid stabil und macht jedes Projekt einzeln bei Google
-// indexierbar/verlinkbar — bei diesem Content-Umfang (mehrere Absätze pro Projekt) laut
-// Recherche (Smashing Magazine Modal-vs-Page-Entscheidungsbaum) ohnehin die passendere Wahl
-// als ein Modal.
-// Ohne dies wären die Seiten reines SSG: der Live-Status würde zum Build-Zeitpunkt einfrieren
-// und eine Relativangabe wie "Sync vor 5 Std." stünde dauerhaft fest, obwohl sie altert. Mit
-// der Regenerierung alle 60 s bleiben die Angaben wahr. Die Last nach außen deckelt weiterhin
-// das Modul-Memo in lib/status.ts.
+// Ohne Regenerierung würde der Live-Status zum Build-Zeitpunkt einfrieren.
 export const revalidate = 60;
 
 export function generateStaticParams() {
@@ -39,110 +29,175 @@ export async function generateMetadata({
   const title = `${project.name} — zntx`;
   return {
     title,
-    description: project.context,
-    alternates: {
-      canonical: `/projekte/${project.id}`,
-    },
+    description: project.summary,
+    alternates: { canonical: `/projekte/${project.id}` },
     openGraph: {
       title,
-      description: project.context,
+      description: project.summary,
       url: `https://zntx.de/projekte/${project.id}`,
       type: "article",
     },
   };
 }
 
-export default async function ProjectPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const project = PROJECTS.find((p) => p.id === slug);
-  if (!project) notFound();
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-foreground-muted">{label}</dt>
+      <dd className="mt-1 text-foreground">{children}</dd>
+    </div>
+  );
+}
 
-  // Drei unabhängige Fetches, gleiches Muster wie app/page.tsx — Live-Status (echter Fetch),
-  // fachliche Uptime-Historie und Kuma-Erreichbarkeit (beide git-committed). Ergänzt 2026-09-19
-  // (ChatGPT-Zweitmeinung): vorher zeigte diese Seite nur den Live-Status, die Health-Bars gab
-  // es nur auf der Startseiten-Karte — wirkte wie ein Widerspruch, wenn der Live-Fetch gerade
-  // fehlschlug ("nicht abrufbar"), obwohl längst Historie vorliegt.
-  const [{ statuses }, uptimeHistory, kumaSummary] = await Promise.all([
-    getProjectStatuses(),
-    getUptimeHistorySummary(),
-    getKumaSummary(),
-  ]);
+function TextBlock({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section>
+      <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">{title}</h2>
+      <div className="mt-3 max-w-prose text-lg leading-relaxed text-foreground-muted">{children}</div>
+    </section>
+  );
+}
+
+export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const index = PROJECTS.findIndex((p) => p.id === slug);
+  if (index === -1) notFound();
+  const project = PROJECTS[index];
+  const next = PROJECTS[(index + 1) % PROJECTS.length];
+
+  const [{ statuses }, kumaSummary] = await Promise.all([getProjectStatuses(), getKumaSummary()]);
   const live = statuses[project.id] ?? null;
-  const uptime = uptimeHistory[project.id] ?? null;
   const kuma = kumaSummary[project.id] ?? null;
+  const detail = formatLiveStatus(live)?.detail;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-16 lg:px-0 lg:py-24">
-      <Link
-        href="/"
-        className="inline-block font-mono text-xs uppercase tracking-widest text-accent hover:underline"
-      >
-        ← Zurück zur Übersicht
+    <main className="mx-auto w-full max-w-6xl px-5 pt-28 pb-24 sm:px-8 sm:pt-36">
+      <Link href="/#projekte" className="text-foreground-muted hover:text-foreground">
+        ← Alle Projekte
       </Link>
 
-      <header className="mt-8 mb-10">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 shrink-0 rounded-full"
-            style={{
-              backgroundColor: project.accentColor ?? "var(--foreground-muted)",
-              boxShadow: project.accentColor ? `0 0 8px ${project.accentColor}` : "none",
-            }}
-          />
-          <h1 className="font-display text-3xl font-bold uppercase tracking-tight text-foreground sm:text-4xl">
-            {project.name}
-          </h1>
-        </div>
-        <p className="mt-2 pl-6 font-mono text-xs uppercase tracking-widest text-foreground-muted">
-          {formatProjectMeta(project)}
+      <header className="mt-6">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-balance text-foreground sm:text-6xl">
+          {project.name}
+        </h1>
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-foreground-muted sm:text-xl">
+          {project.summary}
         </p>
-        <p className="mt-3 max-w-xl pl-6 text-sm text-foreground-muted">{project.role}</p>
       </header>
 
+      <dl
+        className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t-2 pt-6 lg:grid-cols-4"
+        style={{ borderColor: project.accentColor }}
+      >
+        <Fact label="Status">{STATUS_LABEL[project.status]}</Fact>
+        <Fact label={project.status === "archived" ? "Zeitraum" : "Seit"}>{project.since ?? "Unbekannt"}</Fact>
+        <Fact label="Läuft auf">{project.server ? SERVER_LABEL[project.server] : "Abgeschaltet"}</Fact>
+        <Fact label="Live">
+          {project.status === "archived" ? (
+            "Keine Messung"
+          ) : (
+            <>
+              <LiveBadge live={live} fallback="Kein öffentlicher Status" />
+              {detail && <span className="block text-sm text-foreground-muted">{detail}</span>}
+            </>
+          )}
+        </Fact>
+      </dl>
+
       {project.screenshot && (
-        <div className="mb-10">
-          <div className="relative aspect-[3/2] w-full overflow-hidden rounded-lg border border-border">
+        <figure className="mt-10">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-xl border border-border">
             <Image
               src={project.screenshot}
-              alt={`Screenshot: ${project.name}`}
+              alt={`Oberfläche von ${project.name}`}
               fill
+              preload
               className="object-cover object-top"
-              sizes="(min-width: 1024px) 768px, 100vw"
-              priority
+              sizes="(min-width: 1152px) 1088px, 100vw"
             />
           </div>
           {project.screenshotCaption && (
-            <p className="mt-2 text-xs text-foreground-muted">{project.screenshotCaption}</p>
+            <figcaption className="mt-3 max-w-prose text-sm text-foreground-muted">
+              {project.screenshotCaption}
+            </figcaption>
           )}
-        </div>
+        </figure>
       )}
 
-      <ProjectCaseStudyBody project={project} live={live} uptime={uptime} kuma={kuma} />
-
-      <IncidentCallout projectId={project.id} />
-
-      {project.myWork && (
-        <div className="mt-8 rounded-md border border-border bg-surface p-5">
-          <p className="font-mono text-xs uppercase tracking-widest text-foreground-muted">
-            Was davon meine Arbeit ist
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-foreground">{project.myWork}</p>
+      <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_18rem] lg:gap-16">
+        <div className="flex flex-col gap-12">
+          <TextBlock title="Was gebaut wurde">
+            <ul className="flex flex-col gap-3">
+              {project.highlights.map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: project.accentColor }}
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </TextBlock>
+          <TextBlock title="Die schwierigste Stelle">{project.challenge}</TextBlock>
+          <TextBlock title="Stand heute">{project.outcome}</TextBlock>
         </div>
-      )}
 
-      <div className="mt-12 border-t border-border pt-8">
-        <Link
-          href="/#row-contact"
-          className="inline-block rounded bg-accent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-widest text-background transition-opacity hover:opacity-90"
-        >
-          Schreib mir →
-        </Link>
+        <aside className="flex flex-col gap-8">
+          {project.url && (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md bg-accent px-5 py-3 text-center font-semibold text-background transition-colors hover:bg-accent-core"
+            >
+              {project.url.replace("https://", "")} öffnen
+            </a>
+          )}
+          <div>
+            <h2 className="font-semibold text-foreground">Technik</h2>
+            <ul className="mt-2 flex flex-col gap-1.5 text-foreground-muted">
+              {project.stack.map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+            </ul>
+          </div>
+          {kuma && (
+            <div>
+              <h2 className="mb-2 font-semibold text-foreground">Erreichbarkeit</h2>
+              <HealthBarRow
+                segments={kuma.segments}
+                percent={kuma.uptimePercent}
+                days={kuma.days}
+                showPercent
+              />
+            </div>
+          )}
+          <div>
+            <h2 className="font-semibold text-foreground">Eigenleistung</h2>
+            <p className="mt-2 leading-relaxed text-foreground-muted">{project.myWork}</p>
+          </div>
+        </aside>
       </div>
+
+      <nav
+        aria-label="Weitere Projekte"
+        className="mt-20 flex flex-wrap items-center justify-between gap-6 border-t border-border pt-8"
+      >
+        <Link href={`/projekte/${next.id}`} className="group">
+          <span className="block text-sm text-foreground-muted">Nächstes Projekt</span>
+          <span className="font-display text-2xl font-bold text-foreground group-hover:text-accent-core">
+            {next.name} →
+          </span>
+        </Link>
+        <Link
+          href="/#kontakt"
+          className="rounded-md border border-border px-6 py-3 font-semibold text-foreground transition-colors hover:border-accent"
+        >
+          Kontakt
+        </Link>
+      </nav>
     </main>
   );
 }

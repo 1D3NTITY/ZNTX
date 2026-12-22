@@ -33,9 +33,11 @@ export function ContactForm() {
   const [errorMessage, setErrorMessage] = useState("");
   const [consent, setConsent] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
+  // Cloudflare erst kontaktieren, wenn jemand das Formular wirklich benutzt.
+  const [engaged, setEngaged] = useState(false);
 
   useEffect(() => {
-    if (!scriptLoaded || !SITE_KEY || !turnstileRef.current || !window.turnstile) {
+    if (!scriptLoaded || !SITE_KEY || !turnstileRef.current || !window.turnstile || widgetId.current) {
       return;
     }
     widgetId.current = window.turnstile.render(turnstileRef.current, {
@@ -91,26 +93,25 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded border border-status-online/40 p-4 font-mono text-sm text-status-online">
-        {"> Nachricht gesendet. Danke — melde mich zeitnah zurück."}
+      <div role="status" className="text-lg text-foreground">
+        Nachricht gesendet. Danke, die Antwort kommt per E-Mail.
       </div>
     );
   }
 
   return (
     <>
-      {SITE_KEY && (
+      {SITE_KEY && engaged && (
         <Script
           src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-          async
-          defer
-          onLoad={() => setScriptLoaded(true)}
+          onReady={() => setScriptLoaded(true)}
         />
       )}
       <form
         method="post"
         onSubmit={handleSubmit}
-        className="flex flex-col gap-4 font-mono text-sm"
+        onFocus={() => setEngaged(true)}
+        className="flex flex-col gap-5"
       >
         {/* Honeypot: für echte Nutzer per CSS versteckt, Bots füllen oft blind alles aus */}
         <div className="hidden" aria-hidden="true">
@@ -120,51 +121,51 @@ export function ContactForm() {
           </label>
         </div>
 
-        <label className="flex flex-col gap-1">
-          <span className="text-foreground-muted">{"> name"}</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-foreground">Name</span>
           <input
             name="name"
             required
             maxLength={200}
-            className="rounded border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-accent"
+            className="rounded-md border border-field bg-background px-3.5 py-2.5 text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/40"
           />
         </label>
 
-        <label className="flex flex-col gap-1">
-          <span className="text-foreground-muted">{"> email"}</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-foreground">E-Mail</span>
           <input
             type="email"
             name="email"
             required
             maxLength={254}
-            className="rounded border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-accent"
+            className="rounded-md border border-field bg-background px-3.5 py-2.5 text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/40"
           />
         </label>
 
-        <label className="flex flex-col gap-1">
-          <span className="text-foreground-muted">{"> message"}</span>
+        <label className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-foreground">Nachricht</span>
           <textarea
             name="message"
             required
             minLength={10}
             maxLength={5000}
             rows={5}
-            className="rounded border border-border bg-background px-3 py-2 text-foreground outline-none focus:border-accent"
+            className="rounded-md border border-field bg-background px-3.5 py-2.5 text-foreground outline-none focus:border-accent focus:ring-2 focus:ring-accent/40"
           />
         </label>
 
-        {SITE_KEY && <div ref={turnstileRef} />}
+        {SITE_KEY && <div ref={turnstileRef} className={engaged ? "min-h-[65px]" : ""} />}
 
-        <label className="flex items-start gap-2 text-xs text-foreground-muted">
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-foreground-muted">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5"
+            className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]"
           />
           <span>
             Ich habe die{" "}
-            <Link href="/datenschutz" className="text-accent hover:underline">
+            <Link href="/datenschutz" className="text-foreground underline decoration-accent underline-offset-4">
               Datenschutzerklärung
             </Link>{" "}
             gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung
@@ -172,14 +173,14 @@ export function ContactForm() {
           </span>
         </label>
 
-        {errorMessage && <p className="text-xs text-red-400">{`> ${errorMessage}`}</p>}
+        {errorMessage && <p role="alert" className="text-sm text-status-down">{errorMessage}</p>}
 
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="self-start rounded border border-accent-dim px-4 py-2 uppercase tracking-widest text-accent transition-colors hover:bg-accent/10 disabled:opacity-50"
+          className="self-start rounded-md bg-accent px-6 py-3 font-semibold text-background transition-colors hover:bg-accent-core disabled:opacity-50"
         >
-          {status === "submitting" ? "sende..." : "senden →"}
+          {status === "submitting" ? "Wird gesendet" : "Nachricht senden"}
         </button>
       </form>
     </>

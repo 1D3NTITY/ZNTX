@@ -10,11 +10,8 @@ const GIT_SHA = process.env.NEXT_PUBLIC_GIT_SHA;
 
 export function Footer() {
   return (
-    <footer className="mx-auto w-full max-w-6xl px-6 py-10">
-      <div className="flex flex-col gap-3 border-t border-border pt-6 font-mono text-xs text-foreground-muted sm:flex-row sm:items-center sm:justify-between">
-        {/* text-foreground statt -muted (Accessibility-Audit 2026-09-03, ursprünglich wegen der
-            inzwischen entfernten .crt-vignette, die Ecken abdunkelte): bleibt als generelle
-            Sicherheitsmarge in der Bildschirmecke bestehen, auch ohne die Vignette selbst. */}
+    <footer className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+      <div className="flex flex-col gap-3 border-t border-border pt-6 text-sm text-foreground-muted sm:flex-row sm:items-center sm:justify-between">
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-foreground">
           <span>© {new Date().getFullYear()} zntx.de</span>
           {GIT_SHA && GIT_SHA !== "unknown" && (
@@ -22,23 +19,23 @@ export function Footer() {
               href={`${GITHUB_REPO}/commit/${GIT_SHA}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-foreground-muted hover:text-accent"
+              className="text-foreground-muted hover:text-foreground"
             >
               Build {GIT_SHA}
             </a>
           )}
         </span>
-        <nav className="flex gap-4">
-          <a href="#row-contact" className="hover:text-accent">
+        <nav className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/#kontakt" className="hover:text-foreground">
             Kontakt
-          </a>
-          <Link href="/status" className="hover:text-accent">
+          </Link>
+          <Link href="/status" className="hover:text-foreground">
             Status
           </Link>
-          <Link href="/impressum" className="hover:text-accent">
+          <Link href="/impressum" className="hover:text-foreground">
             Impressum
           </Link>
-          <Link href="/datenschutz" className="hover:text-accent">
+          <Link href="/datenschutz" className="hover:text-foreground">
             Datenschutz
           </Link>
         </nav>
