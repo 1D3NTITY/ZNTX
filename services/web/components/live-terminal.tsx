@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PROJECTS, BIO } from "@/lib/content";
+import { PROJECTS, HERO, CROSS_CUTTING_SKILLS } from "@/lib/content";
 import type { LiveStatus } from "@/lib/status";
 import { formatLiveStatus, formatProjectMeta, SERVER_LABEL } from "@/lib/labels";
 import { useReducedMotionPreference } from "@/lib/use-reduced-motion";
@@ -26,18 +26,15 @@ const HELP: Line[] = [
   { kind: "dim", text: "  status [projekt]   Live-Zustand aus den /status-Endpoints" },
   { kind: "dim", text: "  systems            alle Systeme mit Server-Zuordnung" },
   { kind: "dim", text: "  uptime             bekannte Laufzeiten" },
-  { kind: "dim", text: "  whoami             Kurzprofil des Betreibers" },
+  { kind: "dim", text: "  whoami             technisches Kurzprofil" },
   { kind: "dim", text: "  clear              Ausgabe leeren" },
   { kind: "dim", text: "  help               diese Liste" },
 ];
 
 /** Systeme, für die es bewusst keinen HTTP-Endpoint gibt — mit echtem Grund, nicht kaschiert. */
 const NO_ENDPOINT_REASON: Record<string, string> = {
-  motortown: "Gameserver (systemd/Wine), kein HTTP-Dienst",
   "wcp-arma": "archiviert, Server bewusst abgeschaltet",
   "n8n-automation": "archiviert, kein Server mehr zugeordnet",
-  zntx: "diese Seite selbst — fragt sich nicht selbst ab",
-  foodapp: "Endpoint aktuell nicht erreichbar (DNS)",
 };
 
 function pad(s: string, n: number) {
@@ -67,7 +64,7 @@ function statusLines(
       lines.push({ kind: "accent", text: `  ● ${pad(p.id, 16)}${formatted.label.toLowerCase()}` });
       if (formatted.detail) lines.push({ kind: "dim", text: `      ${formatted.detail}` });
     } else {
-      const reason = NO_ENDPOINT_REASON[p.id] ?? "kein öffentlicher Status-Endpoint";
+      const reason = NO_ENDPOINT_REASON[p.id] ?? "Endpoint gerade nicht erreichbar";
       lines.push({ kind: "out", text: `  ○ ${pad(p.id, 16)}keine Live-Daten` });
       lines.push({ kind: "dim", text: `      ${reason}` });
     }
@@ -127,10 +124,10 @@ function runCommand(
 
     case "whoami":
       return [
-        { kind: "accent", text: "  ZNTX — Betreiber-Profil" },
-        { kind: "out", text: `  ${BIO.dayJob}` },
-        { kind: "out", text: `  ${BIO.passion}` },
-        { kind: "dim", text: "  Details unter 'Operator-Profil' weiter unten auf der Seite." },
+        { kind: "accent", text: "  ZNTX — technisches Profil" },
+        { kind: "out", text: `  ${HERO.roleTagline}` },
+        { kind: "out", text: `  Schwerpunkte: ${CROSS_CUTTING_SKILLS.map((s) => s.category).join(", ")}` },
+        { kind: "dim", text: "  Details unter 'Technisches Profil' weiter unten auf der Seite." },
       ];
 
     default:

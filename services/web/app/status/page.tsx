@@ -28,7 +28,7 @@ export default async function StatusPage() {
   ]);
 
   // Keine hardcodierte Projektliste — jedes Projekt mit mindestens einer der beiden Historien
-  // taucht auf, alles andere (motortown, wcp-arma, n8n-automation, currymeister13: kein
+  // taucht auf, alles andere (wcp-arma, n8n-automation: kein
   // Monitoring) bleibt ehrlich weg statt einer erfundenen Zeile.
   const monitored = PROJECTS.filter(
     (p) => uptimeHistory[p.id] || kumaSummary[p.id]

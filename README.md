@@ -21,7 +21,7 @@ Die Seite betreibt sich selbst und zeigt echte Betriebsdaten:
 - **Ehrlicher Fallback statt erfundener Zahl** — schlägt ein Fetch fehl, zeigt die Seite
   "keine Live-Daten" statt eine alte oder geratene Zahl weiterzureichen.
 - **Zwei produktive Root-Server**, sichtbar getrennt nach Workload (Web-Apps/Datenbanken vs.
-  Gameserver/Trading-Automatisierung).
+  Community-/Trading-Automatisierung).
 
 ## Stack
 

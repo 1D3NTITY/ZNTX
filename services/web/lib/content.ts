@@ -162,25 +162,6 @@ export const PROJECTS: ProjectNode[] = [
       "Die Entscheidung, nur den Discord-Bot zu übernehmen und den kompletten Gameserver-Code zu entfernen, sowie der Umbau von Bot und Dashboard sind eigene Arbeit.",
   },
   {
-    id: "motortown",
-    name: "Motor Town: Behind the Wheel",
-    role: "Privater Gameserver",
-    status: "live",
-    accentColor: "var(--project-motortown)",
-    server: "server-2",
-    since: "August 2026",
-    stack: ["systemd", "Wine/Proton", "SteamCMD", "ufw"],
-    context:
-      "Ein privater Dedicated-Server für 'Motor Town: Behind the Wheel' (Steam) für einen kleinen, festen Freundeskreis (max. 10–20 Spieler) — bewusst kein öffentliches, wachsendes Projekt wie die anderen Systeme.",
-    contribution:
-      "Der Windows-only Server-Prozess läuft über Wine/Proton unter Linux, verwaltet als systemd-Service statt als Docker-Container — anders als der Rest der Infrastruktur, bewusst so gewählt, weil Wine in einem Container zusätzliche Komplexität ohne echten Nutzen bringen würde. Läuft unter einem eigenen, unprivilegierten Linux-User, technisch sauber isoliert vom WCP/Arma-Server auf demselben physischen Server — eigener Service, eigene freigegebene Ports (ufw, gezielt nur die benötigten UDP/TCP-Ports für Motor Town). Tägliche Backups laufen zuverlässig.",
-    challenge:
-      "Einen Windows-Server-Prozess stabil unter Linux betreiben (Wine/Proton statt nativer Linux-Build) und dabei bewusst von der sonst durchgängigen Docker-Architektur der anderen Projekte abweichen, wo es technisch die bessere Wahl ist.",
-    outcome:
-      "Läuft stabil und produktiv für den eigenen Freundeskreis, sauber isoliert vom Nachbarserver, mit funktionierenden täglichen Backups — zeigt, dass die Linux-/Ops-Skills nicht an 'alles läuft in Docker' hängen, sondern die passende Betriebsform je Workload wählen.",
-    myWork: "Setup, Wine/systemd-Betrieb und die Isolierung vom Nachbarserver sind meine eigene Arbeit.",
-  },
-  {
     id: "buchhaltung",
     name: "Buchhaltungs-/Steuerassistent",
     role: "Interner KI-Assistent",
@@ -323,7 +304,7 @@ export const ROLE_FIT = [
   },
   {
     role: "Linux-/Server-Administration, DevOps",
-    evidence: "Eigenständiger Betrieb von 2 Root-Servern, Docker-Compose-Architektur, Caddy-Ingress, SSH-Härtung, Wine/systemd für Nicht-Docker-Workloads",
+    evidence: "Eigenständiger Betrieb von 2 Root-Servern, Docker-Compose-Architektur, Caddy-Ingress, SSH-Härtung",
   },
   {
     role: "Automatisierung & Workflow-Engineering",
@@ -401,24 +382,6 @@ export const HERO = {
   // Text macht den Unterschied explizit statt ihn zu verschweigen.
   headlineLead: "Zwei Server,",
   headlineEmphasis: (total: number) => `${total} Systeme, ein Betreiber.`,
-  // Gekürzt (2026-09-04, finaler Release-Check): der erste Satz wiederholte fast wörtlich, was
-  // plainIntro direkt darüber schon sagt ("baue/betreibe... läuft") und was headlineEmphasis
-  // schon zeigt ("Systeme") — reine Redundanz in der ohnehin langen Hero-Textkette, gerade
-  // auf Mobile relevant. Der zweite Satz (Lagerbereich-Kontrast) bleibt, weil er die einzige neue
-  // Information ist: keine Tatsache entfernt, nur die Doppelung gestrichen.
   subline: (total: number, inOperation: number) =>
-    `Beruflich aktuell im Lagerbereich — nebenbei Infrastruktur-Verantwortung für ${total} Systeme auf zwei eigenen Servern, ${inOperation} davon aktuell produktiv.`,
-};
-
-export const BIO = {
-  heading: "Hintergrund",
-  dayJob: "Haupt- und Nebentätigkeit im Lagerbereich.",
-  throughline:
-    "Seit der Schulzeit erster Ansprechpartner für technische Themen im persönlichen Umfeld — diese Rolle hat sich in die berufliche Tätigkeit fortgesetzt: unterstützt dort auf eigene Initiative gelegentlich die Haustechnik.",
-  passion:
-    "Daneben: Betrieb mehrerer eigener Root-Server mit produktiver Infrastruktur sowie FPV-Drohnen-Foto- und Videografie.",
-  trajectory:
-    "Ziel ist perspektivisch die Selbstständigkeit im Tech-Bereich. Aktuell liegt der Fokus auf Weiterbildung im jetzigen Beruf, keine aktive Jobsuche — aber offen für den richtigen Kontakt.",
-  note:
-    "Keine Behauptungen ohne Beleg — die Systeme in diesem Dossier sind produktiv im Einsatz, nicht nur beschrieben.",
+    `Entwicklung, Betrieb und Absicherung aus einer Hand. ${inOperation} von ${total} Systemen sind aktuell in Betrieb.`,
 };

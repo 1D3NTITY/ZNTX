@@ -108,7 +108,7 @@ const SYSTEMS_IN_OPERATION = REAL_SYSTEMS.filter((p) => p.status !== "archived")
 
 const SERVER_DESCRIPTIONS: Record<"server-1" | "server-2", string> = {
   "server-1": "Web-Apps, Datenbanken, Matrix-Homeserver, dieses Portfolio selbst.",
-  "server-2": "Gameserver und automatisierte Trading-/Community-Workloads.",
+  "server-2": "Automatisierte Trading- und Community-Workloads.",
 };
 
 export function OpsDashboard({
@@ -279,7 +279,7 @@ export function OpsDashboard({
               <p className="font-mono text-[10px] uppercase tracking-widest text-foreground-muted sm:text-[11px]">
                 Maschinen
               </p>
-              <p className="mt-1 text-xs font-semibold text-foreground sm:text-sm">2 physische Root-Server</p>
+              <p className="mt-1 text-xs font-semibold text-foreground sm:text-sm">2 Root-Server</p>
             </div>
             <div className="bg-surface p-2.5 sm:p-4">
               <p className="font-mono text-[10px] uppercase tracking-widest text-foreground-muted sm:text-[11px]">
@@ -404,11 +404,8 @@ export function OpsDashboard({
       <div className="mt-4 flex flex-col gap-4">
         <div id="row-operator">
           <DashboardRow
-            title="Operator-Profil"
-            // Nennt bewusst einen konkreten Fakt statt nur eine Kategorie (Zweitmeinungs-Runde
-            // 2026-09-03: "null Persönlichkeits-Signal vor dem Aufklappen") — Drohnen-Hobby war
-            // bereits in BIO.passion hinterlegt, stand aber nur im eingeklappten Akkordeon.
-            teaser="Werdegang, Arbeitsweise — nebenbei FPV-Drohnen-Fotografie"
+            title="Technisches Profil"
+            teaser="Infrastruktur, Daten, Sicherheit und KI-gestützte Entwicklung"
             isOpen={openId === "operator"}
             onToggle={() => toggle("operator")}
           >
