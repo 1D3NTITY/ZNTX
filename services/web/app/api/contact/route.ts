@@ -4,19 +4,10 @@ import { isRateLimited } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
 import { sendContactNotification } from "@/lib/mail";
-
-function getClientIp(request: Request): string {
-  // Caddy hat trusted_proxies für Cloudflare konfiguriert — CF-Connecting-IP ist die
-  // echte Client-IP, X-Forwarded-For als Fallback (siehe /etc/caddy/Caddyfile).
-  return (
-    request.headers.get("cf-connecting-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "unknown"
-  );
-}
+import { getClientIp } from "@/lib/client-ip";
 
 export async function POST(request: Request) {
-  const ip = getClientIp(request);
+  const ip = getClientIp(request.headers);
 
   if (isRateLimited(ip)) {
     return NextResponse.json(
