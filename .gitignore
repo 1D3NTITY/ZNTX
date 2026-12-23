@@ -15,3 +15,4 @@ services/web/.next/
 services/web/node_modules/
 services/web/next-env.d.ts
 services/web/tsconfig.tsbuildinfo
+NOTES-handoff*.md
