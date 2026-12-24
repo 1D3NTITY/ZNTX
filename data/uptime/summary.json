@@ -1,13 +1,8 @@
 {
-  "updatedAt": "2026-12-23T21:27:44.814Z",
+  "updatedAt": "2026-12-24T01:46:38.752Z",
   "projects": {
     "ravepuls": {
       "days": [
-        {
-          "date": "2026-11-24",
-          "checks": 3,
-          "operational": 3
-        },
         {
           "date": "2026-11-25",
           "checks": 3,
@@ -152,17 +147,17 @@
           "date": "2026-12-23",
           "checks": 5,
           "operational": 5
+        },
+        {
+          "date": "2026-12-24",
+          "checks": 1,
+          "operational": 1
         }
       ],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -307,6 +302,11 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
@@ -314,11 +314,6 @@
     "buchhaltung": {
       "days": [
         {
-          "date": "2026-11-24",
-          "checks": 3,
-          "operational": 3
-        },
-        {
           "date": "2026-11-25",
           "checks": 3,
           "operational": 3
@@ -462,17 +457,17 @@
           "date": "2026-12-23",
           "checks": 5,
           "operational": 5
+        },
+        {
+          "date": "2026-12-24",
+          "checks": 1,
+          "operational": 1
         }
       ],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -617,6 +612,11 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
@@ -624,11 +624,6 @@
     "foodapp": {
       "days": [
         {
-          "date": "2026-11-24",
-          "checks": 3,
-          "operational": 3
-        },
-        {
           "date": "2026-11-25",
           "checks": 3,
           "operational": 3
@@ -772,17 +767,17 @@
           "date": "2026-12-23",
           "checks": 5,
           "operational": 5
+        },
+        {
+          "date": "2026-12-24",
+          "checks": 1,
+          "operational": 1
         }
       ],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -927,6 +922,11 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
@@ -934,11 +934,6 @@
     "matrix-chat": {
       "days": [
         {
-          "date": "2026-11-24",
-          "checks": 3,
-          "operational": 3
-        },
-        {
           "date": "2026-11-25",
           "checks": 3,
           "operational": 3
@@ -1082,17 +1077,17 @@
           "date": "2026-12-23",
           "checks": 5,
           "operational": 5
+        },
+        {
+          "date": "2026-12-24",
+          "checks": 1,
+          "operational": 1
         }
       ],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -1237,6 +1232,11 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
@@ -1245,13 +1245,8 @@
       "days": [],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -1396,17 +1391,17 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
     },
     "zntx": {
       "days": [
-        {
-          "date": "2026-11-24",
-          "checks": 3,
-          "operational": 3
-        },
         {
           "date": "2026-11-25",
           "checks": 3,
@@ -1551,17 +1546,17 @@
           "date": "2026-12-23",
           "checks": 5,
           "operational": 5
+        },
+        {
+          "date": "2026-12-24",
+          "checks": 1,
+          "operational": 1
         }
       ],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -1706,6 +1701,11 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
@@ -1714,13 +1714,8 @@
       "days": [],
       "kuma": {
         "lastStatus": "up",
-        "lastCheckedAt": "2026-12-23T21:27:44.814Z",
+        "lastCheckedAt": "2026-12-24T01:46:38.752Z",
         "days": [
-          {
-            "date": "2026-11-24",
-            "checks": 3,
-            "up": 3
-          },
           {
             "date": "2026-11-25",
             "checks": 3,
@@ -1865,6 +1860,11 @@
             "date": "2026-12-23",
             "checks": 5,
             "up": 5
+          },
+          {
+            "date": "2026-12-24",
+            "checks": 1,
+            "up": 1
           }
         ]
       }
